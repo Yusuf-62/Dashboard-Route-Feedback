@@ -17,9 +17,18 @@ const number = value => {
 function timeToSeconds(value) {
   if (value == null || value === "") return null;
   if (typeof value === "number") return Math.round(value * 86400);
-  const parts = String(value).trim().split(":").map(Number);
-  if (parts.length < 2 || parts.some(v => !Number.isFinite(v))) return null;
-  return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
+  const text = String(value).trim();
+  const twelveHour = /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i.exec(text);
+  if (twelveHour) {
+    let h = Number(twelveHour[1]) % 12;
+    if (twelveHour[4].toUpperCase() === "PM") h += 12;
+    return h * 3600 + Number(twelveHour[2]) * 60 + Number(twelveHour[3] || 0);
+  }
+  const twentyFourHour = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text);
+  if (!twentyFourHour) return null;
+  const h = Number(twentyFourHour[1]), m = Number(twentyFourHour[2]), sec = Number(twentyFourHour[3] || 0);
+  if (h > 23 || m > 59 || sec > 59) return null;
+  return h * 3600 + m * 60 + sec;
 }
 function secondsToTime(seconds) {
   if (seconds == null || !Number.isFinite(seconds)) return "—";
@@ -111,6 +120,8 @@ function aggregate(rows) {
       .sort((a,b) => a.seconds - b.seconds)[0];
     return {
       name: group.name,
+      dayLabel: `Day ${safe(group.rows[0].Day)}`,
+      day: Number(group.rows[0].Day),
       firstTime: first ? first.seconds : null,
       isLate: group.rows.some(r => norm(r["Status 1st Outlet"]) === "terlambat")
     };
@@ -152,7 +163,7 @@ function aggregate(rows) {
     effectiveCall: avg(successfulEC),
     sku: avg(sku),
     outOfRoute,
-    lateSales, failedSales, underTwo, reasons, effective, pc
+    lateSales, dailyFirstOutlets, failedSales, underTwo, reasons, effective, pc
   };
 }
 function renderKPIs(rows) {
@@ -165,8 +176,8 @@ function renderKPIs(rows) {
   $("kpiFailed").textContent = fmtNumber(a.failed);
   $("kpiEffective").textContent = fmtNumber(a.effectiveCall);
   $("kpiSku").textContent = fmtNumber(a.sku);
-  const selectedDayCount = state.selected.day.size;
-  const useList = selectedDayCount > 1 || selectedDayCount === 0;
+  const visibleDays = unique(state.filteredRows.map(r => String(Number(r.Day)))).length;
+  const useList = visibleDays > 3;
   if (useList) {
     $("lateChart").hidden = true;
     $("lateList").hidden = false;
@@ -174,7 +185,7 @@ function renderKPIs(rows) {
   } else {
     $("lateList").hidden = true;
     $("lateChart").hidden = false;
-    requestAnimationFrame(() => window.RouteCharts.renderLateChart(a.lateSales));
+    requestAnimationFrame(() => window.RouteCharts.renderFirstOutletChart(a.dailyFirstOutlets));
   }
   window.RouteCharts.renderDashboardCharts(a);
 }
@@ -184,8 +195,12 @@ function renderLateList(items) {
     host.innerHTML = `<div class="late-empty">Tidak ada salesman terlambat pada filter ini.</div>`;
     return;
   }
-  host.innerHTML = `<div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Terlambat</span></div>` +
-    items.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${item.name}">${item.name}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("");
+  const split = items.length > 18;
+  const groups = split ? [items.slice(0, Math.ceil(items.length/2)), items.slice(Math.ceil(items.length/2))] : [items];
+  host.innerHTML = `<div class="late-list-grid ${split ? "two-columns" : "one-column"}">` + groups.map(group =>
+    `<div class="late-list-column"><div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Telat</span></div>` +
+    group.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${item.name}">${item.name}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("") + `</div>`
+  ).join("") + `</div>`;
 }
 function renderTableRows() {
   const query = norm($("tableSearch").value);

@@ -10,11 +10,11 @@ function getChart(id) {
 function baseOption() {
   return {
     animationDuration: 650,
-    textStyle: { fontFamily: "DM Sans, sans-serif", color: "#a9b7c3" },
+    textStyle: { fontFamily: "DM Sans, sans-serif", color: "#5c463a" },
     grid: { left: 42, right: 18, top: 22, bottom: 58, containLabel: true },
     tooltip: { trigger: "axis", backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 11 } },
-    xAxis: { type: "category", axisLabel: { color: "#91a2b1", fontSize: 9, interval: 0, rotate: 0 }, axisLine: { lineStyle: { color: "#354653" } }, axisTick: { show: false } },
-    yAxis: { type: "value", minInterval: 1, axisLabel: { color: "#8193a2", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(145,162,177,.12)", type: "dashed" } } },
+    xAxis: { type: "category", axisLabel: { color: "#6f5748", fontSize: 9, interval: 0, rotate: 0 }, axisLine: { lineStyle: { color: "#354653" } }, axisTick: { show: false } },
+    yAxis: { type: "value", minInterval: 1, axisLabel: { color: "#8a7467", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(145,162,177,.12)", type: "dashed" } } },
     series: []
   };
 }
@@ -33,7 +33,7 @@ function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix 
     option.xAxis.axisLabel.interval = 0;
   }
   option.tooltip.formatter = params => `${params[0].name}<br/><b>${params[0].value}${suffix}</b>`;
-  option.series = [{ type: "bar", data: rows.map(x => x.value), barMaxWidth: 28, itemStyle: { color, borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0] }, label: { show: true, position: horizontal ? "right" : "top", color: "#e6edf2", fontSize: 10, fontWeight: 700 } }];
+  option.series = [{ type: "bar", data: rows.map(x => x.value), barMaxWidth: 28, itemStyle: { color, borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0] }, label: { show: true, position: horizontal ? "right" : "top", color: "#49352a", fontSize: 10, fontWeight: 700 } }];
   chart.setOption(option, true);
 }
 function renderReason(id, rows) {
@@ -45,51 +45,52 @@ function renderReason(id, rows) {
     series: [{ type: "pie", radius: ["42%", "72%"], center: ["50%", "44%"], avoidLabelOverlap: true, itemStyle: { borderColor: "#131f2a", borderWidth: 3 }, label: { color: "#dce5eb", fontSize: 9, formatter: p => p.percent > 7 ? `${p.percent}%` : "" }, data: rows.map((r, i) => ({ name: r.name, value: r.value, itemStyle: { color: chartColors[i % chartColors.length] } })) }]
   }, true);
 }
-function renderLateChart(items) {
+function renderFirstOutletChart(items) {
   const chart = getChart("lateChart");
-  if (!chart) return;
-  const sorted = [...items].sort((a,b) => (b.avgTime || 0) - (a.avgTime || 0));
   const el = document.getElementById("lateChart");
-  if (!sorted.length) {
-    el.style.height = "150px";
+  if (!chart || !el) return;
+  const rows = [...items].filter(x => x.firstTime != null).sort((a,b) =>
+    String(a.dayLabel).localeCompare(String(b.dayLabel)) || a.name.localeCompare(b.name));
+  if (!rows.length) {
     chart.clear();
-    chart.setOption({
-      title: { text: "Tidak ada salesman terlambat", left: "center", top: "middle",
-        textStyle: { color: "#91a2b1", fontSize: 11, fontWeight: 500 } }
-    }, true);
+    chart.setOption({ title: { text: "Tidak ada data 1st Outlet", left: "center", top: "middle",
+      textStyle: { color: "#8d7669", fontSize: 11, fontWeight: 500 } } }, true);
     return;
   }
-  el.style.height = `${Math.max(150, sorted.length * 25 + 34)}px`;
-  const option = baseOption();
-  option.grid = { left: 118, right: 55, top: 7, bottom: 7, containLabel: true };
-  option.xAxis = {
-    type: "value", min: 0,
-    axisLabel: { color: "#91a2b1", fontSize: 8, formatter: value => {
-      const h = Math.floor(value / 3600), m = Math.floor((value % 3600) / 60);
-      return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
-    }},
-    axisLine: { lineStyle: { color: "#354653" } },
-    splitLine: { lineStyle: { color: "rgba(145,162,177,.12)", type: "dashed" } }
+  const fmt = value => {
+    const n = Math.round(value), h = Math.floor(n/3600), m = Math.floor(n%3600/60), sec = n%60;
+    return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
   };
-  option.yAxis = { type: "category", inverse: true, data: sorted.map(x => x.name), axisLabel: { color: "#b7c3cc", fontSize: 9, width: 108, overflow: "truncate" }, axisLine: { show: false }, axisTick: { show: false } };
-  option.tooltip = { trigger: "axis", backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 10 }, formatter: p => {
-    const item = sorted[p[0].dataIndex];
-    const t = item.avgTime == null ? "—" : (() => { const n=Math.round(item.avgTime), h=Math.floor(n/3600), m=Math.floor(n%3600/60), sec=n%60; return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":"); })();
-    return `${item.name}<br/>Avg 1st Outlet: <b>${t}</b><br/>Terlambat: <b>${item.lateCount} kali</b>`;
-  }};
-  option.series = [{ type: "bar", data: sorted.map(x => x.avgTime || 0), barMaxWidth: 17, itemStyle: { color: "#d49a67", borderRadius: [0, 5, 5, 0] }, label: { show: true, position: "right", color: "#e6edf2", fontSize: 8, formatter: p => {
-    const item = sorted[p.dataIndex], n=Math.round(item.avgTime || 0), h=Math.floor(n/3600), m=Math.floor(n%3600/60), sec=n%60;
-    return `${[h,m,sec].map(v=>String(v).padStart(2,"0")).join(":")} · ${item.lateCount}x`;
-  }} }];
+  const option = baseOption();
+  option.grid = { left: 42, right: 20, top: 26, bottom: rows.length > 8 ? 68 : 52, containLabel: true };
+  option.xAxis = {
+    type: "category",
+    data: rows.map(x => `${x.dayLabel}\n${x.name}`),
+    axisLabel: { color: "#5c463a", fontSize: rows.length > 12 ? 7 : 8, interval: 0, lineHeight: 10,
+      formatter: value => value.split("\n").map((v,i)=>i===1 && v.length>13 ? v.slice(0,12)+"…" : v).join("\n") },
+    axisLine: { lineStyle: { color: "#d8c8bd" } }, axisTick: { show: false }
+  };
+  option.yAxis = { type: "value", min: 0, axisLabel: { color: "#8a7467", fontSize: 8,
+    formatter: v => `${String(Math.floor(v/3600)).padStart(2,"0")}:${String(Math.floor(v%3600/60)).padStart(2,"0")}` },
+    splitLine: { lineStyle: { color: "#eee7e2" } } };
+  option.tooltip = { trigger: "axis", backgroundColor: "#fffaf6", borderColor: "#b88c72",
+    textStyle: { color: "#49352a", fontSize: 10 }, formatter: p => {
+      const r = rows[p[0].dataIndex];
+      return `${r.dayLabel} · ${r.name}<br/>1st Outlet: <b>${fmt(r.firstTime)}</b><br/>${r.isLate ? "Terlambat" : "Tepat waktu"}`;
+    }};
+  option.series = [{ type: "bar", data: rows.map(x => ({ value: x.firstTime,
+    itemStyle: { color: x.isLate ? "#9a684d" : "#d2a27f", borderRadius: [4,4,0,0] } })),
+    barMaxWidth: 24, label: { show: true, position: "top", color: "#5b4031", fontSize: 8,
+      formatter: p => fmt(p.value) } }];
   chart.setOption(option, true);
   chart.resize();
 }
 function renderDashboardCharts(data) {
-  renderBar("failedSalesChart", data.failedSales.slice(0, 8), "#d49a67", false);
-  renderBar("underTwoChart", data.underTwo.slice(0, 8), "#79a9d8", true);
-  renderReason("reasonChart", data.reasons.slice(0, 8));
-  renderBar("effectiveChart", data.effective.slice(0, 10), "#62c59b", false);
-  renderBar("pcChart", data.pc.slice(0, 10), "#b09be7", false, "%");
+  renderBar("failedSalesChart", data.failedSales.slice(0, 8), "#9a684d", false);
+  renderBar("underTwoChart", data.underTwo.slice(0, 8), "#9a684d", true);
+  renderBar("reasonChart", data.reasons.slice(0, 8), "#9a684d", true);
+  renderBar("effectiveChart", data.effective.slice(0, 10), "#9a684d", false);
+  renderBar("pcChart", data.pc.slice(0, 10), "#9a684d", false, "%");
 }
 window.addEventListener("resize", () => Object.values(chartInstances).forEach(chart => chart.resize()));
-window.RouteCharts = { renderDashboardCharts, renderLateChart };
+window.RouteCharts = { renderDashboardCharts, renderFirstOutletChart };
