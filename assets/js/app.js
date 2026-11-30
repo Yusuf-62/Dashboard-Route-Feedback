@@ -17,18 +17,9 @@ const number = value => {
 function timeToSeconds(value) {
   if (value == null || value === "") return null;
   if (typeof value === "number") return Math.round(value * 86400);
-  const text = String(value).trim();
-  const twelveHour = /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i.exec(text);
-  if (twelveHour) {
-    let h = Number(twelveHour[1]) % 12;
-    if (twelveHour[4].toUpperCase() === "PM") h += 12;
-    return h * 3600 + Number(twelveHour[2]) * 60 + Number(twelveHour[3] || 0);
-  }
-  const twentyFourHour = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text);
-  if (!twentyFourHour) return null;
-  const h = Number(twentyFourHour[1]), m = Number(twentyFourHour[2]), sec = Number(twentyFourHour[3] || 0);
-  if (h > 23 || m > 59 || sec > 59) return null;
-  return h * 3600 + m * 60 + sec;
+  const parts = String(value).trim().split(":").map(Number);
+  if (parts.length < 2 || parts.some(v => !Number.isFinite(v))) return null;
+  return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
 }
 function secondsToTime(seconds) {
   if (seconds == null || !Number.isFinite(seconds)) return "—";

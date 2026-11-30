@@ -10,11 +10,11 @@ function getChart(id) {
 function baseOption() {
   return {
     animationDuration: 650,
-    textStyle: { fontFamily: "DM Sans, sans-serif", color: "#5c463a" },
+    textStyle: { fontFamily: "DM Sans, sans-serif", color: "#a9b7c3" },
     grid: { left: 42, right: 18, top: 22, bottom: 58, containLabel: true },
     tooltip: { trigger: "axis", backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 11 } },
-    xAxis: { type: "category", axisLabel: { color: "#6f5748", fontSize: 9, interval: 0, rotate: 0 }, axisLine: { lineStyle: { color: "#354653" } }, axisTick: { show: false } },
-    yAxis: { type: "value", minInterval: 1, axisLabel: { color: "#8a7467", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(145,162,177,.12)", type: "dashed" } } },
+    xAxis: { type: "category", axisLabel: { color: "#91a2b1", fontSize: 9, interval: 0, rotate: 0 }, axisLine: { lineStyle: { color: "#354653" } }, axisTick: { show: false } },
+    yAxis: { type: "value", minInterval: 1, axisLabel: { color: "#8193a2", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(145,162,177,.12)", type: "dashed" } } },
     series: []
   };
 }
@@ -33,7 +33,7 @@ function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix 
     option.xAxis.axisLabel.interval = 0;
   }
   option.tooltip.formatter = params => `${params[0].name}<br/><b>${params[0].value}${suffix}</b>`;
-  option.series = [{ type: "bar", data: rows.map(x => x.value), barMaxWidth: 28, itemStyle: { color, borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0] }, label: { show: true, position: horizontal ? "right" : "top", color: "#49352a", fontSize: 10, fontWeight: 700 } }];
+  option.series = [{ type: "bar", data: rows.map(x => x.value), barMaxWidth: 28, itemStyle: { color, borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0] }, label: { show: true, position: horizontal ? "right" : "top", color: "#e6edf2", fontSize: 10, fontWeight: 700 } }];
   chart.setOption(option, true);
 }
 function renderReason(id, rows) {

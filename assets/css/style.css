@@ -257,22 +257,3 @@ body{font-family:"DM Sans",sans-serif}
 }
 
 .late-list-grid.one-column{grid-template-columns:1fr}.late-list-grid.two-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
-
-
-/* ===== Commit QA fixes: viewport fit and Excel-style chart readability ===== */
-@media (min-width:851px){
-  .sidebar{width:275px}
-  .main-content{margin-left:275px}
-  body.sidebar-hidden .main-content{margin-left:0}
-  #dashboardView{height:100%;min-height:0;flex:1 1 auto;overflow:hidden}
-  .dashboard-layout{min-height:0;overflow:hidden}
-  .main-column,.middle-charts,.side-charts,.bottom-charts{min-height:0}
-  .late-panel,.late-list,.late-list-grid,.late-list-column{overflow:hidden}
-}
-@media (max-width:1250px) and (min-width:851px){
-  .sidebar{width:250px}
-  .main-content{margin-left:250px}
-  body.sidebar-hidden .main-content{margin-left:0}
-  .dashboard-title h1{font-size:18px}
-  .kpi-meta strong{font-size:14px}
-}
