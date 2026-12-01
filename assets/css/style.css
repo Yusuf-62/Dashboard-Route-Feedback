@@ -313,3 +313,50 @@ body.sidebar-hidden .main-content{margin-left:0}
   .late-sales-name{font-size:8px}
   .late-list-row strong,.late-list-row b{font-size:7px}
 }
+
+
+/* ===== Mixed chart orientation + responsive layout inspired by Excel ===== */
+.chart-grid-top,.chart-grid-bottom{align-items:stretch}
+.chart-grid-top .chart-panel,.chart-grid-bottom .chart-panel{min-width:0}
+.chart-main{min-width:0}
+#failedSalesChart,#effectiveChart,#lateChart{min-width:0}
+@media(min-width:851px) and (max-width:1599px){
+  .chart-grid-top{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(300px,auto)}
+  .chart-grid-bottom{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(300px,auto)}
+  .chart-grid-top .chart-panel,.chart-grid-bottom .chart-panel{min-height:300px!important}
+  .chart-main{height:245px!important;min-height:245px}
+  .chart-late{height:245px;min-height:220px}
+  .late-panel{max-height:none}
+  .late-list{max-height:none;overflow:visible}
+}
+@media(min-width:1600px){
+  #dashboardView{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-auto-flow:row;
+    align-content:start;
+    gap:12px;
+    overflow-y:auto;
+    height:100%;
+  }
+  #dashboardView>.status-banner,
+  #dashboardView>.section-title-row,
+  #dashboardView>.kpi-grid{grid-column:1/-1}
+  #dashboardView>.chart-grid-top,
+  #dashboardView>.chart-grid-bottom{display:contents}
+  #dashboardView .chart-panel{min-width:0;min-height:330px!important;height:330px}
+  #dashboardView .chart-grid-top>.chart-panel,
+  #dashboardView .chart-grid-bottom>.chart-panel:nth-child(1),
+  #dashboardView .chart-grid-bottom>.chart-panel:nth-child(2){grid-column:span 1}
+  #dashboardView .chart-grid-bottom>.chart-panel:nth-child(3),
+  #dashboardView .chart-grid-bottom>.chart-panel:nth-child(4){grid-column:span 2}
+  #dashboardView .chart-main{height:275px!important;min-height:275px}
+  #dashboardView .chart-late{height:260px;min-height:230px}
+  #dashboardView .late-list{max-height:none;overflow:visible}
+}
+@media(max-width:850px){
+  .chart-grid-top,.chart-grid-bottom{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+  .chart-grid-top .chart-panel,.chart-grid-bottom .chart-panel{min-height:300px!important}
+  .chart-main{height:245px!important;min-height:245px}
+  .chart-late{height:245px;min-height:220px}
+}

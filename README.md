@@ -67,3 +67,10 @@ Catatan: rumus Out of Route mengikuti interpretasi `Average EC - Count szCustId`
 - Pie chart alasan gagal order diganti bar chart.
 - List salesman terlambat dibagi menjadi dua kolom tanpa scroll internal; nama panjang boleh membungkus baris.
 - Tombol screenshot di kanan bawah mengambil halaman penuh termasuk sidebar/menu; tombol toggle menu berada tepat di atasnya.
+
+
+## Revisi orientasi grafik dan layout bergaya Excel
+- Grafik tidak lagi dipaksa horizontal: failed order dan Average EC menggunakan vertical bar; durasi <2 menit dan alasan gagal order tetap horizontal; first outlet menggunakan vertical bar saat mode grafik aktif.
+- Layout desktop lebar menampilkan empat panel analisis di baris atas dan dua panel lebar di baris bawah. Laptop menggunakan dua kolom agar label tetap terbaca; mobile satu kolom.
+- Grafik EC vs PC sekarang menampilkan dua seri (EC dan PC) per tipe sales dengan sumbu terpisah agar perbedaan satuan tetap jelas.
+- Tema gelap navy dan warna aksen Route Feedback dipertahankan.

@@ -142,6 +142,12 @@ function aggregate(rows) {
   const reasons = groupCount(failed, "Alasan");
   const effective = groupAverage(success, "Sales", "EC").map(x => ({ ...x, value: Math.round(x.value) }));
   const pc = groupAverage(rows, "Tipe Sales", "%PC").map(x => ({ ...x, value: Math.round(x.value * 100) }));
+  const ecByType = groupAverage(rows, "Tipe Sales", "EC");
+  const pcByType = groupAverage(rows, "Tipe Sales", "%PC");
+  const ecPc = ecByType.map(item => {
+    const pcItem = pcByType.find(x => x.name === item.name);
+    return { name: item.name, ec: item.value, pc: pcItem?.value == null ? null : pcItem.value * 100 };
+  }).sort((a,b) => (b.pc ?? 0) - (a.pc ?? 0));
 
   return {
     jks: countCustId,
@@ -152,7 +158,7 @@ function aggregate(rows) {
     effectiveCall: avg(successfulEC),
     sku: avg(sku),
     outOfRoute,
-    lateSales, failedSales, underTwo, reasons, effective, pc
+    lateSales, failedSales, underTwo, reasons, effective, pc, ecPc
   };
 }
 function renderKPIs(rows) {
