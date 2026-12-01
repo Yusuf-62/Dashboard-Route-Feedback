@@ -440,3 +440,22 @@ body.sidebar-hidden .main-content { margin-left: 0; }
   .dashboard-top-layout .late-list-head,
   .dashboard-top-layout .late-list-row { grid-template-columns: minmax(0,1fr) 82px 42px; }
 }
+
+
+/* Three-row desktop chart layout: two wide panels per row */
+@media (min-width: 1251px) {
+  .dashboard-top-layout,
+  .dashboard-top-layout.has-late-list,
+  .chart-grid-top.dashboard-top-layout.has-late-list {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-auto-rows: 310px;
+    align-items: stretch;
+  }
+  .dashboard-top-layout > .panel { min-width: 0; }
+  .dashboard-top-layout .chart-main,
+  .dashboard-top-layout .chart-late { height: 242px; min-height: 0; }
+  .dashboard-top-layout .late-list {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    max-height: 242px;
+  }
+}
