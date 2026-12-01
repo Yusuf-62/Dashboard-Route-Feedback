@@ -39,36 +39,29 @@
       <button class="floating-sidebar-toggle icon-button" id="sidebarToggle" type="button" aria-label="Tampilkan atau sembunyikan menu"><i data-lucide="panel-left"></i></button>
 <section class="view-page active" id="dashboardView">
         <div class="status-banner" id="statusBanner" hidden></div>
-        <div class="dashboard-title"><h1>Dashboard - Route Feedback Kalimantan</h1><div class="dashboard-logos"><span>GarudaFood</span><b>SNS</b></div></div>
-        <div class="dashboard-layout">
-          <div class="main-column">
-            <section class="kpi-grid">
-              <article class="kpi-card"><div class="kpi-icon amber"><i data-lucide="clock-3"></i></div><div class="kpi-meta"><span>Avg 1st Outlet</span><strong id="kpiFirstOutlet">—</strong></div></article>
-              <article class="kpi-card"><div class="kpi-icon blue"><i data-lucide="store"></i></div><div class="kpi-meta"><span>Jumlah JKS</span><strong id="kpiJks">—</strong></div></article>
-              <article class="kpi-card"><div class="kpi-icon violet"><i data-lucide="route"></i></div><div class="kpi-meta"><span>Out of Route</span><strong id="kpiOutRoute">—</strong></div></article>
-              <article class="kpi-card"><div class="kpi-icon green"><i data-lucide="timer"></i></div><div class="kpi-meta"><span>Durasi Kunjungan</span><strong id="kpiDuration">—</strong></div></article>
-              <article class="kpi-card"><div class="kpi-icon green"><i data-lucide="badge-check"></i></div><div class="kpi-meta"><span>Sukses</span><strong id="kpiSuccess">—</strong></div></article>
-              <article class="kpi-card"><div class="kpi-icon rose"><i data-lucide="circle-x"></i></div><div class="kpi-meta"><span>Gagal</span><strong id="kpiFailed">—</strong></div></article>
-              <article class="kpi-card"><div class="kpi-icon orange"><i data-lucide="phone-call"></i></div><div class="kpi-meta"><span>Effective Call</span><strong id="kpiEffective">—</strong></div></article>
-              <article class="kpi-card"><div class="kpi-icon cyan"><i data-lucide="package-check"></i></div><div class="kpi-meta"><span>SKU/Faktur</span><strong id="kpiSku">—</strong></div></article>
-            </section>
-            <section class="chart-grid middle-charts">
-              <article class="panel chart-panel late-panel"><div class="panel-heading"><h3>Salesman terlambat</h3></div><div id="lateChart" class="chart"></div><div id="lateList" class="late-list" hidden></div></article>
-              <article class="panel chart-panel"><div class="panel-heading"><h3>Salesman dengan Gagal Order terbanyak</h3></div><div id="failedSalesChart" class="chart"></div></article>
-            </section>
-          </div>
-          <section class="side-charts">
-            <article class="panel chart-panel"><div class="panel-heading"><h3>Durasi Kunjungan &lt;2 Menit</h3></div><div id="underTwoChart" class="chart"></div></article>
-            <article class="panel chart-panel"><div class="panel-heading"><h3>Gagal Order</h3></div><div id="reasonChart" class="chart"></div></article>
-          </section>
-          <section class="bottom-charts">
-            <article class="panel chart-panel"><div class="panel-heading"><h3>Effective Call</h3></div><div id="effectiveChart" class="chart"></div></article>
-            <article class="panel chart-panel"><div class="panel-heading"><h3>EC vs PC</h3></div><div id="pcChart" class="chart"></div></article>
-          </section>
-        </div>
-        <div class="active-filter-note dashboard-filter-note" id="activeFilterNote">Semua data</div>
+        <div class="section-title-row"><div><div class="eyebrow">OVERVIEW</div><h2>Ringkasan performa</h2></div><div class="active-filter-note" id="activeFilterNote">Semua data</div></div>
+        <section class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-icon amber"><i data-lucide="clock-3"></i></div><div class="kpi-meta"><span>Avg 1st Outlet</span><strong id="kpiFirstOutlet">—</strong><small>Rata-rata kunjungan pertama</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon blue"><i data-lucide="store"></i></div><div class="kpi-meta"><span>Jumlah JKS</span><strong id="kpiJks">—</strong><small>Count szCustId</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon violet"><i data-lucide="route"></i></div><div class="kpi-meta"><span>Out of Route</span><strong id="kpiOutRoute">—</strong><small>MAX(0, Average EC − Count szCustId)</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon green"><i data-lucide="timer"></i></div><div class="kpi-meta"><span>Durasi Kunjungan</span><strong id="kpiDuration">—</strong><small>Average Durasi · Sukses</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon green"><i data-lucide="badge-check"></i></div><div class="kpi-meta"><span>Sukses</span><strong id="kpiSuccess">—</strong><small>Alasan 2 = Sukses</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon rose"><i data-lucide="circle-x"></i></div><div class="kpi-meta"><span>Gagal</span><strong id="kpiFailed">—</strong><small>Alasan 2 = Gagal</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon orange"><i data-lucide="phone-call"></i></div><div class="kpi-meta"><span>Effective Call</span><strong id="kpiEffective">—</strong><small>Average EC · Sukses</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon cyan"><i data-lucide="package-check"></i></div><div class="kpi-meta"><span>SKU / Faktur</span><strong id="kpiSku">—</strong><small>Average SKU/faktur</small></div></article>
+        </section>
+        <section class="chart-grid chart-grid-top">
+          <article class="panel chart-panel late-panel"><div class="panel-heading"><div><span class="panel-kicker">FIRST OUTLET</span><h3>Salesman terlambat</h3></div><span class="panel-icon"><i data-lucide="alarm-clock"></i></span></div><div id="lateChart" class="chart chart-late"></div><div id="lateList" class="late-list" hidden></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">ORDER PERFORMANCE</span><h3>Salesman gagal order terbanyak</h3></div><span class="panel-icon"><i data-lucide="trending-down"></i></span></div><div id="failedSalesChart" class="chart chart-main"></div></article>
+        </section>
+        <section class="chart-grid chart-grid-bottom">
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">VISIT QUALITY</span><h3>Durasi kunjungan kurang dari 2 menit</h3></div><span class="panel-icon"><i data-lucide="timer-reset"></i></span></div><div id="underTwoChart" class="chart chart-main"></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">FAILURE REASONS</span><h3>Gagal order berdasarkan alasan</h3></div><span class="panel-icon"><i data-lucide="chart-no-axes-combined"></i></span></div><div id="reasonChart" class="chart chart-main"></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">EFFECTIVE CALL</span><h3>Average EC per salesman</h3></div><span class="panel-icon"><i data-lucide="phone"></i></span></div><div id="effectiveChart" class="chart chart-main"></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">PRODUCTIVITY</span><h3>EC vs PC berdasarkan tipe sales</h3></div><span class="panel-icon"><i data-lucide="chart-column"></i></span></div><div id="pcChart" class="chart chart-main"></div></article>
+        </section>
       </section>
-<section class="view-page details-view" id="detailsView">
+      <section class="view-page details-view" id="detailsView">
         <div class="section-title-row"><div><div class="eyebrow">DETAIL DATA</div><h2>Rincian kunjungan</h2><p class="view-subtitle">Data kunjungan berdasarkan filter yang dipilih di sidebar.</p></div><div class="detail-summary" id="detailSummary">0 baris</div></div>
         <section class="panel table-panel">
           <div class="panel-heading table-heading"><div><span class="panel-kicker">VISIT TRANSACTIONS</span><h3>Daftar seluruh kunjungan</h3></div><div class="table-tools"><input id="tableSearch" type="search" placeholder="Cari sales, depo, customer..."><span id="rowCount">0 baris</span></div></div>

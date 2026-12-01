@@ -111,8 +111,6 @@ function aggregate(rows) {
       .sort((a,b) => a.seconds - b.seconds)[0];
     return {
       name: group.name,
-      dayLabel: `Day ${safe(group.rows[0].Day)}`,
-      day: Number(group.rows[0].Day),
       firstTime: first ? first.seconds : null,
       isLate: group.rows.some(r => norm(r["Status 1st Outlet"]) === "terlambat")
     };
@@ -154,7 +152,7 @@ function aggregate(rows) {
     effectiveCall: avg(successfulEC),
     sku: avg(sku),
     outOfRoute,
-    lateSales, dailyFirstOutlets, failedSales, underTwo, reasons, effective, pc
+    lateSales, failedSales, underTwo, reasons, effective, pc
   };
 }
 function renderKPIs(rows) {
@@ -167,8 +165,8 @@ function renderKPIs(rows) {
   $("kpiFailed").textContent = fmtNumber(a.failed);
   $("kpiEffective").textContent = fmtNumber(a.effectiveCall);
   $("kpiSku").textContent = fmtNumber(a.sku);
-  const visibleDays = unique(state.filteredRows.map(r => String(Number(r.Day)))).length;
-  const useList = visibleDays > 3;
+  const selectedDayCount = state.selected.day.size;
+  const useList = selectedDayCount > 1 || selectedDayCount === 0;
   if (useList) {
     $("lateChart").hidden = true;
     $("lateList").hidden = false;
@@ -176,7 +174,7 @@ function renderKPIs(rows) {
   } else {
     $("lateList").hidden = true;
     $("lateChart").hidden = false;
-    requestAnimationFrame(() => window.RouteCharts.renderFirstOutletChart(a.dailyFirstOutlets));
+    requestAnimationFrame(() => window.RouteCharts.renderLateChart(a.lateSales));
   }
   window.RouteCharts.renderDashboardCharts(a);
 }
@@ -186,12 +184,8 @@ function renderLateList(items) {
     host.innerHTML = `<div class="late-empty">Tidak ada salesman terlambat pada filter ini.</div>`;
     return;
   }
-  const split = items.length > 18;
-  const groups = split ? [items.slice(0, Math.ceil(items.length/2)), items.slice(Math.ceil(items.length/2))] : [items];
-  host.innerHTML = `<div class="late-list-grid ${split ? "two-columns" : "one-column"}">` + groups.map(group =>
-    `<div class="late-list-column"><div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Telat</span></div>` +
-    group.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${item.name}">${item.name}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("") + `</div>`
-  ).join("") + `</div>`;
+  host.innerHTML = `<div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Terlambat</span></div>` +
+    items.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${item.name}">${item.name}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("");
 }
 function renderTableRows() {
   const query = norm($("tableSearch").value);
