@@ -29,6 +29,23 @@ function baseOption() {
   };
 }
 function shortLabel(value, max = 16) { return value && value.length > max ? value.slice(0, max - 1) + "…" : value; }
+function wrapAxisLabel(value, maxChars = 12) {
+  const words = String(value ?? "").trim().split(/\\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    if (!line) line = word;
+    else if ((line + " " + word).length <= maxChars) line += " " + word;
+    else { lines.push(line); line = word; }
+    if (lines.length === 1 && line.length > maxChars) {
+      line = line.slice(0, maxChars - 1) + "…";
+      break;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length > 2) lines[1] = shortLabel(lines.slice(1).join(" "), maxChars);
+  return lines.slice(0, 2).join("\\n");
+}
 
 
 function timeLabel(seconds) {
@@ -44,16 +61,16 @@ function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix 
     return;
   }
   const option = baseOption();
-  const labels = rows.map(x => shortLabel(x.name, 18));
+  const labels = rows.map(x => x.name);
   if (horizontal) {
-    option.grid = { left: 92, right: 28, top: 10, bottom: 10, containLabel: true };
+    option.grid = { left: 112, right: 30, top: 20, bottom: 20, containLabel: true };
     option.xAxis = { type: "value", minInterval: 1, axisLabel: { color: "#c5d1da", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(174,194,209,.14)", type: "dashed" } } };
-    option.yAxis = { type: "category", inverse: true, data: labels, axisLabel: { color: "#d9e2e9", fontSize: 9, width: 82, overflow: "truncate", lineHeight: 11, margin: 7 }, axisLine: { show: false }, axisTick: { show: false } };
+    option.yAxis = { type: "category", inverse: true, data: labels, axisLabel: { color: "#d9e2e9", fontSize: 9, width: 92, overflow: "break", lineHeight: 12, margin: 12, align: "center", formatter: value => wrapAxisLabel(value, 13) }, axisLine: { show: false }, axisTick: { show: false } };
   } else {
-    option.grid = { left: 38, right: 18, top: 28, bottom: labels.length > 5 ? 76 : 54, containLabel: true };
+    option.grid = { left: 30, right: 16, top: 28, bottom: 58, containLabel: true };
     option.xAxis = {
       type: "category", data: labels, axisTick: { show: false },
-      axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: labels.length > 5 ? 28 : 0, hideOverlap: false, width: 76, overflow: "truncate", lineHeight: 11, margin: 8 },
+      axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: 0, hideOverlap: false, width: 78, overflow: "break", lineHeight: 12, margin: 9, align: "center", formatter: value => wrapAxisLabel(value, 12) },
       axisLine: { lineStyle: { color: "#536575" } }
     };
     option.yAxis = { type: "value", minInterval: 1, axisLabel: { color: "#91a3b1", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(174,194,209,.14)", type: "dashed" } } };
@@ -79,7 +96,7 @@ function renderLateChart(items) {
   option.grid = { left: 42, right: 24, top: 30, bottom: sorted.length > 4 ? 72 : 52, containLabel: true };
   option.xAxis = {
     type: "category", data: sorted.map(x => x.name), axisTick: { show: false },
-    axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: sorted.length > 3 ? 25 : 0, width: 82, overflow: "truncate", lineHeight: 11, margin: 8 },
+    axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: 0, width: 78, overflow: "break", lineHeight: 12, margin: 9, align: "center", formatter: value => wrapAxisLabel(value, 12) },
     axisLine: { lineStyle: { color: "#536575" } }
   };
   option.yAxis = {
@@ -108,10 +125,10 @@ function renderEcPc(id, rows) {
     return;
   }
   const option = baseOption();
-  const labels = validRows.map(x => shortLabel(x.name, 20));
-  option.grid = { left: 34, right: 14, top: 28, bottom: 64, containLabel: true };
+  const labels = validRows.map(x => x.name);
+  option.grid = { left: 24, right: 14, top: 28, bottom: 56, containLabel: true };
   option.legend = { show: false };
-  option.xAxis = { type: "category", data: labels, axisTick: { show: false }, axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: 18, width: 92, overflow: "truncate" }, axisLine: { lineStyle: { color: "#536575" } } };
+  option.xAxis = { type: "category", data: labels, axisTick: { show: false }, axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: 0, width: 92, overflow: "break", lineHeight: 12, margin: 9, align: "center", formatter: value => wrapAxisLabel(value, 14) }, axisLine: { lineStyle: { color: "#536575" } } };
   option.yAxis = { type: "value", min: 0, max: 100, axisLabel: { color: "#91a3b1", fontSize: 8, formatter: "{value}%" }, splitLine: { lineStyle: { color: "rgba(174,194,209,.14)", type: "dashed" } } };
   option.tooltip = { trigger: "axis", backgroundColor: "#172632", borderColor: "#536575", textStyle: { color: "#edf3f7", fontSize: 10 }, formatter: params => `${escapeTooltipText(validRows[params[0].dataIndex].name)}<br/><b>${Math.round(params[0].value)}%</b>` };
   option.series = [{
