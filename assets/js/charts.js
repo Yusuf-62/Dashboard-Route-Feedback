@@ -1,5 +1,6 @@
 const chartInstances = {};
 const chartColors = ["#d49a67", "#79a9d8", "#62c59b", "#b09be7", "#e58d83", "#79c6cd", "#e6bd73"];
+const escapeTooltipText = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 function getChart(id) {
   const el = document.getElementById(id);
@@ -43,7 +44,7 @@ function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix 
     };
     option.yAxis = { type: "value", minInterval: 1, axisLabel: { color: "#8193a2", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(145,162,177,.12)", type: "dashed" } } };
   }
-  option.tooltip = { trigger: "axis", axisPointer: { type: "shadow" }, backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 10 }, formatter: params => `${params[0].name}<br/><b>${params[0].value}${suffix}</b>` };
+  option.tooltip = { trigger: "axis", axisPointer: { type: "shadow" }, backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 10 }, formatter: params => `${escapeTooltipText(params[0].name)}<br/><b>${escapeTooltipText(params[0].value)}${escapeTooltipText(suffix)}</b>` };
   option.series = [{ type: "bar", data: rows.map(x => x.value), barMaxWidth: horizontal ? 22 : 28, barCategoryGap: "28%", itemStyle: { color, borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0] }, label: { show: true, position: horizontal ? "right" : "top", color: "#e6edf2", fontSize: 9, fontWeight: 700, formatter: p => `${p.value}${suffix}` } }];
   chart.setOption(option, true);
   requestAnimationFrame(() => chart.resize());
@@ -74,7 +75,7 @@ function renderLateChart(items) {
   };
   option.tooltip = { trigger: "axis", backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 10 }, formatter: p => {
     const item = sorted[p[0].dataIndex];
-    return `${item.name}<br/>Avg 1st Outlet: <b>${timeLabel(item.avgTime)}</b><br/>Terlambat: <b>${item.lateCount} kali</b>`;
+    return `${escapeTooltipText(item.name)}<br/>Avg 1st Outlet: <b>${timeLabel(item.avgTime)}</b><br/>Terlambat: <b>${item.lateCount} kali</b>`;
   }};
   option.series = [{
     type: "bar", data: sorted.map(x => x.avgTime || 0), barMaxWidth: 34,
