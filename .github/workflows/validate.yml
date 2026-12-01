@@ -3,6 +3,7 @@ name: Dashboard validation
 on:
   push:
     branches:
+      - main
       - feature/dashboard-redesign
   pull_request:
     branches:
