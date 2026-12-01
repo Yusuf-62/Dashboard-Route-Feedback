@@ -81,7 +81,7 @@ function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix 
   requestAnimationFrame(() => chart.resize());
 }
 function renderReason(id, rows) {
-  renderBar(id, rows, "#9a7b9d", true);
+  renderBar(id, rows, "#9a7b9d", false);
 }
 function renderLateChart(items) {
   const chart = getChart("lateChart");
@@ -141,7 +141,7 @@ function renderEcPc(id, rows) {
 }
 function renderDashboardCharts(data) {
   renderBar("failedSalesChart", data.failedSales.slice(0, 5), "#d9a16f", false);
-  renderBar("underTwoChart", data.underTwo.slice(0, 5), "#7eafe0", true);
+  renderBar("underTwoChart", data.underTwo.slice(0, 5), "#7eafe0", false);
   renderReason("reasonChart", data.reasons.slice(0, 5));
   renderBar("effectiveChart", data.effective.slice(0, 5), "#60c69d", false);
   renderEcPc("pcChart", (data.ecPc || []).slice(0, 5));
