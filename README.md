@@ -60,10 +60,10 @@ Catatan: rumus Out of Route mengikuti interpretasi `Average EC - Count szCustId`
 - Grafik bawah diubah menjadi dua kolom agar label dan batang lebih mudah dibaca.
 
 
-## Revisi grafik dan screenshot
-- Grafik diperbesar agar area panel terpakai lebih optimal.
-- Label nama salesman dan alasan tidak dipotong; grafik memakai label penuh dan bar horizontal untuk alasan gagal order.
-- Grafik alasan gagal order diubah dari pie chart menjadi bar chart.
-- Daftar salesman terlambat pada mode multi-hari dibagi menjadi dua kolom.
-- Tombol Screenshot di kanan bawah menangkap seluruh halaman dashboard beserta sidebar/menu dan menyimpan PNG.
-- Tombol buka/tutup sidebar dipindahkan ke kanan bawah, tepat di atas tombol Screenshot.
+## Revisi layout grafik (1 Desember 2026)
+- Mengatasi panel grafik yang melebar/meninggi tidak proporsional: ukuran baris grafik sekarang dikendalikan berdasarkan ukuran panel, bukan tinggi viewport.
+- Layout grafik dibuat dinamis: dua kolom pada layar desktop, satu kolom pada layar kecil, dan tinggi panel konsisten.
+- Grafik kategori memakai bar horizontal agar nama salesman/alasan tampil utuh dan terbaca.
+- Pie chart alasan gagal order diganti bar chart.
+- List salesman terlambat dibagi menjadi dua kolom tanpa scroll internal; nama panjang boleh membungkus baris.
+- Tombol screenshot di kanan bawah mengambil halaman penuh termasuk sidebar/menu; tombol toggle menu berada tepat di atasnya.
