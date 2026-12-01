@@ -404,3 +404,39 @@ body.sidebar-hidden .main-content { margin-left: 0; }
   .dashboard-top-layout .chart-main, .dashboard-top-layout .chart-late { height: 220px; }
   .chart-grid-bottom { grid-template-columns: minmax(0,1fr); grid-auto-rows: 270px; }
 }
+
+/* Readable two-line chart labels and complete late-sales roster */
+.dashboard-top-layout .late-list {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+  align-content: start;
+  gap: 12px;
+  max-height: 235px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 3px;
+  scrollbar-width: thin;
+}
+.dashboard-top-layout .late-list-column { min-width: 0; width: 100%; }
+.dashboard-top-layout .late-list-head,
+.dashboard-top-layout .late-list-row {
+  grid-template-columns: minmax(0,1fr) 76px 36px;
+  gap: 5px;
+}
+.dashboard-top-layout .late-list-head { font-size: 6px; letter-spacing: .035em; }
+.dashboard-top-layout .late-list-row { min-height: 30px; padding: 5px 3px; font-size: 8px; }
+.dashboard-top-layout .late-sales-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.25;
+}
+.dashboard-top-layout .late-list-row strong,
+.dashboard-top-layout .late-list-row b { font-size: 7px; }
+.dashboard-top-layout #lateList .late-empty { grid-column: 1 / -1; }
+@media (max-width: 850px) {
+  .dashboard-top-layout .late-list { grid-template-columns: minmax(0,1fr); max-height: 220px; }
+  .dashboard-top-layout .late-list-head,
+  .dashboard-top-layout .late-list-row { grid-template-columns: minmax(0,1fr) 82px 42px; }
+}
