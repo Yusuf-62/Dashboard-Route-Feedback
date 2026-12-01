@@ -45,6 +45,10 @@ function buildFilterMenus() {
     menu.querySelectorAll(`[data-filter-value="${key}"]`).forEach(input => {
       input.addEventListener("change", () => {
         if (input.checked) state.selected[key].add(input.value); else state.selected[key].delete(input.value);
+        const allInputs = [...menu.querySelectorAll(`[data-filter-value="${key}"]`)];
+        const selectAll = menu.querySelector(`[data-select-all="${key}"]`);
+        selectAll.checked = allInputs.length > 0 && allInputs.every(option => option.checked);
+        selectAll.indeterminate = allInputs.some(option => option.checked) && !selectAll.checked;
         updateTrigger(key, label); applyFilters();
       });
     });
