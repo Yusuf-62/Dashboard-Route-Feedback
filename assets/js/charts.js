@@ -1,11 +1,20 @@
-const chartInstances = {};
+const chartInstances = Object.create(null);
+const chartResizeObserver = typeof ResizeObserver === "function"
+  ? new ResizeObserver(entries => entries.forEach(entry => {
+      const chart = echarts.getInstanceByDom(entry.target);
+      if (chart && entry.contentRect.width > 0 && entry.contentRect.height > 0) chart.resize();
+    }))
+  : null;
 const chartColors = ["#d49a67", "#79a9d8", "#62c59b", "#b09be7", "#e58d83", "#79c6cd", "#e6bd73"];
 const escapeTooltipText = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 function getChart(id) {
   const el = document.getElementById(id);
   if (!el) return null;
-  if (!chartInstances[id]) chartInstances[id] = echarts.init(el);
+  if (!chartInstances[id]) {
+    chartInstances[id] = echarts.init(el);
+    if (chartResizeObserver) chartResizeObserver.observe(el);
+  }
   return chartInstances[id];
 }
 function baseOption() {
