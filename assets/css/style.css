@@ -166,8 +166,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .loading-screen strong { margin-top: 7px; font: 700 13px Manrope, sans-serif; }
 .loading-screen > span { color: var(--muted); font-size: 10px; }
 @keyframes loading { from { transform: translateX(-110%); } to { transform: translateX(250%); } }
-body.sidebar-hidden { --sidebar-width: 0px; }
-body.sidebar-hidden .sidebar { transform: translateX(-100%); }
+body.sidebar-hidden .sidebar { transform: translateX(-105%); }
 body.sidebar-hidden .main-content { margin-left: 0; }
 .sidebar { transition: transform .22s ease; }
 @media (min-width: 1500px) {
