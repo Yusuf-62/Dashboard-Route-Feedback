@@ -1,10 +1,20 @@
-const chartInstances = {};
+const chartInstances = Object.create(null);
+const chartResizeObserver = typeof ResizeObserver === "function"
+  ? new ResizeObserver(entries => entries.forEach(entry => {
+      const chart = echarts.getInstanceByDom(entry.target);
+      if (chart && entry.contentRect.width > 0 && entry.contentRect.height > 0) chart.resize();
+    }))
+  : null;
 const chartColors = ["#d49a67", "#79a9d8", "#62c59b", "#b09be7", "#e58d83", "#79c6cd", "#e6bd73"];
+const escapeTooltipText = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 function getChart(id) {
   const el = document.getElementById(id);
   if (!el) return null;
-  if (!chartInstances[id]) chartInstances[id] = echarts.init(el);
+  if (!chartInstances[id]) {
+    chartInstances[id] = echarts.init(el);
+    if (chartResizeObserver) chartResizeObserver.observe(el);
+  }
   return chartInstances[id];
 }
 function baseOption() {
@@ -28,6 +38,11 @@ function timeLabel(seconds) {
 }
 function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix = "") {
   const chart = getChart(id); if (!chart) return;
+  if (!rows.length) {
+    chart.clear();
+    chart.setOption({ title: { text: "Tidak ada data pada filter ini", left: "center", top: "middle", textStyle: { color: "#91a3b1", fontSize: 11, fontWeight: 500 } } }, true);
+    return;
+  }
   const option = baseOption();
   const labels = rows.map(x => x.name);
   if (horizontal) {
@@ -43,7 +58,7 @@ function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix 
     };
     option.yAxis = { type: "value", minInterval: 1, axisLabel: { color: "#8193a2", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(145,162,177,.12)", type: "dashed" } } };
   }
-  option.tooltip = { trigger: "axis", axisPointer: { type: "shadow" }, backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 10 }, formatter: params => `${params[0].name}<br/><b>${params[0].value}${suffix}</b>` };
+  option.tooltip = { trigger: "axis", axisPointer: { type: "shadow" }, backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 10 }, formatter: params => `${escapeTooltipText(params[0].name)}<br/><b>${escapeTooltipText(params[0].value)}${escapeTooltipText(suffix)}</b>` };
   option.series = [{ type: "bar", data: rows.map(x => x.value), barMaxWidth: horizontal ? 22 : 28, barCategoryGap: "28%", itemStyle: { color, borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0] }, label: { show: true, position: horizontal ? "right" : "top", color: "#e6edf2", fontSize: 9, fontWeight: 700, formatter: p => `${p.value}${suffix}` } }];
   chart.setOption(option, true);
   requestAnimationFrame(() => chart.resize());
@@ -74,7 +89,7 @@ function renderLateChart(items) {
   };
   option.tooltip = { trigger: "axis", backgroundColor: "#1b2a36", borderColor: "#3c5263", textStyle: { color: "#edf2f6", fontSize: 10 }, formatter: p => {
     const item = sorted[p[0].dataIndex];
-    return `${item.name}<br/>Avg 1st Outlet: <b>${timeLabel(item.avgTime)}</b><br/>Terlambat: <b>${item.lateCount} kali</b>`;
+    return `${escapeTooltipText(item.name)}<br/>Avg 1st Outlet: <b>${timeLabel(item.avgTime)}</b><br/>Terlambat: <b>${item.lateCount} kali</b>`;
   }};
   option.series = [{
     type: "bar", data: sorted.map(x => x.avgTime || 0), barMaxWidth: 34,
@@ -86,6 +101,11 @@ function renderLateChart(items) {
 }
 function renderEcPc(id, rows) {
   const chart = getChart(id); if (!chart) return;
+  if (!rows.length) {
+    chart.clear();
+    chart.setOption({ title: { text: "Tidak ada data pada filter ini", left: "center", top: "middle", textStyle: { color: "#91a3b1", fontSize: 11, fontWeight: 500 } } }, true);
+    return;
+  }
   const option = baseOption();
   const labels = rows.map(x => x.name);
   option.grid = { left: 42, right: 42, top: 30, bottom: labels.length > 4 ? 96 : 70, containLabel: true };

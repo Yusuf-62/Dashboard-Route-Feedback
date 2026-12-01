@@ -4,11 +4,12 @@ Audit basis: current `main` source inspected on 2026-12-01. This document record
 
 ## Confirmed findings
 
-### High — untrusted data is interpolated into HTML
+### High — untrusted data is interpolated into HTML (initial remediation committed)
 - `assets/js/app.js` builds filter options, the late-sales list, and visit table rows with template strings assigned to `innerHTML`.
 - Values such as Sales, Depo, Customer, Alasan, and filter values originate from the loaded JSON files.
-- `safe()` converts values to strings but does not HTML-escape them. A crafted data value can therefore inject markup or script-capable attributes.
-- Remediation: use DOM node creation and `textContent` for data values; if templating remains, apply context-appropriate escaping and avoid inline event handlers.
+- `safe()` alone only converts values to strings; it is not an HTML sanitizer.
+- Initial remediation: `escapeHtml()` now escapes dynamic JSON values used in filter markup, late-sales rows, and visit table cells. `assets/js/charts.js` also escapes category names and values inserted into HTML tooltip formatters.
+- Remaining hardening: prefer DOM node creation with `textContent` for data values, and review any future HTML interpolation in context. Escaping is context-specific and must not be treated as a general sanitizer.
 
 ### High — responsive layout rules are difficult to reason about
 - `assets/css/style.css` contains an initial responsive system followed by a large "Revision 2" override section.
@@ -51,3 +52,20 @@ Audit basis: current `main` source inspected on 2026-12-01. This document record
 - Consolidate CSS without changing the existing data model.
 - Redesign the dashboard and visit detail view.
 - Validate ECharts resize behavior and KPI regression cases.
+
+
+## Implementation progress — 2026-12-01
+
+The current feature branch contains the first full visual implementation:
+- Replaced the accumulated CSS override layers with a consolidated Dark Enterprise / Balanced token and component system.
+- Updated the sidebar, navigation, KPI cards, chart panels, table, controls, and responsive breakpoints.
+- Added accessible skip navigation and live announcements.
+- Added empty chart states and resize observation for ECharts containers.
+- Synchronized the filter select-all checkbox with individual selections.
+- Added .github/workflows/validate.yml for JavaScript syntax checks and required entry-point checks.
+
+## Validation status
+
+The GitHub Actions workflow has been added but its execution result must be checked after GitHub schedules it. Browser rendering, keyboard interaction, mobile navigation, screenshot export, and KPI regression have not yet been executed in a real browser. Do not merge until those checks pass.
+
+The KPI formulas and source data-loading contract have intentionally not been changed. In particular, Out of Route, Kurang 2 Menit, and %PC remain as-is pending business-definition confirmation.

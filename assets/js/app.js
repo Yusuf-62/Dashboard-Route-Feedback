@@ -6,6 +6,8 @@ const state = {
 const $ = id => document.getElementById(id);
 const fmtNumber = value => Number.isFinite(value) ? new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(value)) : "—";
 const safe = value => value == null ? "" : String(value);
+// Escape untrusted JSON values before inserting them into HTML text/attribute contexts.
+const escapeHtml = value => safe(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const unique = values => [...new Set(values.filter(v => v !== null && v !== undefined && String(v).trim() !== ""))];
 const avg = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 const number = value => {
@@ -39,10 +41,14 @@ function buildFilterMenus() {
     const root = document.querySelector(`.multi-select[data-filter="${key}"]`);
     const menu = root.querySelector(".multi-menu");
     menu.innerHTML = `<label class="multi-option"><input type="checkbox" data-select-all="${key}"> <b>Pilih semua</b></label>` +
-      values.map(value => `<label class="multi-option"><input type="checkbox" value="${String(value).replace(/"/g, "&quot;")}" data-filter-value="${key}"> ${String(value)}</label>`).join("");
+      values.map(value => `<label class="multi-option"><input type="checkbox" value="${escapeHtml(value)}" data-filter-value="${key}"> ${escapeHtml(value)}</label>`).join("");
     menu.querySelectorAll(`[data-filter-value="${key}"]`).forEach(input => {
       input.addEventListener("change", () => {
         if (input.checked) state.selected[key].add(input.value); else state.selected[key].delete(input.value);
+        const allInputs = [...menu.querySelectorAll(`[data-filter-value="${key}"]`)];
+        const selectAll = menu.querySelector(`[data-select-all="${key}"]`);
+        selectAll.checked = allInputs.length > 0 && allInputs.every(option => option.checked);
+        selectAll.indeterminate = allInputs.some(option => option.checked) && !selectAll.checked;
         updateTrigger(key, label); applyFilters();
       });
     });
@@ -173,6 +179,7 @@ function renderKPIs(rows) {
   $("kpiSku").textContent = fmtNumber(a.sku);
   const selectedDayCount = state.selected.day.size;
   const useList = selectedDayCount > 1 || selectedDayCount === 0;
+  $("lateChart").closest(".chart-grid-top")?.classList.toggle("has-late-list", useList);
   if (useList) {
     $("lateChart").hidden = true;
     $("lateList").hidden = false;
@@ -194,7 +201,7 @@ function renderLateList(items) {
   const columns = [items.slice(0, midpoint), items.slice(midpoint)];
   host.innerHTML = columns.map(column => `<div class="late-list-column">
     <div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Terlambat</span></div>
-    ${column.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${item.name}">${item.name}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("")}
+    ${column.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("")}
   </div>`).join("");
 }
 function renderTableRows() {
@@ -205,9 +212,9 @@ function renderTableRows() {
   const start = (state.page - 1) * state.pageSize;
   const pageRows = rows.slice(start, start + state.pageSize);
   $("dataTableBody").innerHTML = pageRows.length ? pageRows.map(r => `<tr>
-    <td>${safe(r.Day)}</td><td>${safe(r.Depo)}</td><td>${safe(r.Sales)}</td><td>${safe(r.Customer)}</td>
-    <td>${safe(r["Waktu Mulai"])}</td><td>${safe(r.Durasi)}</td><td>${safe(r.Alasan)}</td>
-    <td><span class="status-pill ${norm(r["Alasan 2"]) === "gagal" ? "failed" : ""}">${safe(r["Alasan 2"])}</span></td>
+    <td>${escapeHtml(r.Day)}</td><td>${escapeHtml(r.Depo)}</td><td>${escapeHtml(r.Sales)}</td><td>${escapeHtml(r.Customer)}</td>
+    <td>${escapeHtml(r["Waktu Mulai"])}</td><td>${escapeHtml(r.Durasi)}</td><td>${escapeHtml(r.Alasan)}</td>
+    <td><span class="status-pill ${norm(r["Alasan 2"]) === "gagal" ? "failed" : ""}">${escapeHtml(r["Alasan 2"])}</span></td>
     <td>${fmtNumber(number(r.EC))}</td><td>${number(r["%PC"]) == null ? "—" : Math.round(number(r["%PC"]) * 100) + "%"}</td>
   </tr>`).join("") : `<tr><td colspan="10" class="empty-cell">Tidak ada data yang cocok.</td></tr>`;
   $("rowCount").textContent = `${fmtNumber(total)} baris`;
