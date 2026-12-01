@@ -4,11 +4,12 @@ Audit basis: current `main` source inspected on 2026-12-01. This document record
 
 ## Confirmed findings
 
-### High — untrusted data is interpolated into HTML
+### High — untrusted data is interpolated into HTML (initial remediation committed)
 - `assets/js/app.js` builds filter options, the late-sales list, and visit table rows with template strings assigned to `innerHTML`.
 - Values such as Sales, Depo, Customer, Alasan, and filter values originate from the loaded JSON files.
-- `safe()` converts values to strings but does not HTML-escape them. A crafted data value can therefore inject markup or script-capable attributes.
-- Remediation: use DOM node creation and `textContent` for data values; if templating remains, apply context-appropriate escaping and avoid inline event handlers.
+- `safe()` alone only converts values to strings; it is not an HTML sanitizer.
+- Initial remediation: `escapeHtml()` now escapes dynamic JSON values used in filter markup, late-sales rows, and visit table cells. `assets/js/charts.js` also escapes category names and values inserted into HTML tooltip formatters.
+- Remaining hardening: prefer DOM node creation with `textContent` for data values, and review any future HTML interpolation in context. Escaping is context-specific and must not be treated as a general sanitizer.
 
 ### High — responsive layout rules are difficult to reason about
 - `assets/css/style.css` contains an initial responsive system followed by a large "Revision 2" override section.
