@@ -197,8 +197,8 @@ function renderLateList(items) {
     host.innerHTML = `<div class="late-empty">Tidak ada salesman terlambat pada filter ini.</div>`;
     return;
   }
-  const midpoint = Math.ceil(items.length / 2);
-  const columns = [items.slice(0, midpoint), items.slice(midpoint)];
+  const visibleItems = items.slice(0, 5);
+  const columns = [visibleItems];
   host.innerHTML = columns.map(column => `<div class="late-list-column">
     <div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Terlambat</span></div>
     ${column.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("")}
