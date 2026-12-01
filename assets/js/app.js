@@ -268,17 +268,19 @@ function bindUI() {
     const save = [document.documentElement.style.height, document.documentElement.style.overflow, document.body.style.height,
       document.body.style.overflow, document.querySelector(".app-shell").style.height, document.querySelector(".app-shell").style.overflow,
       main.style.height, main.style.overflow, dashboard.style.height, dashboard.style.overflow, dashboard.style.maxHeight,
-      sidebar.style.position, sidebar.style.transform, sidebar.style.height, sidebar.style.overflow];
+      sidebar.style.position, sidebar.style.transform, sidebar.style.height, sidebar.style.overflow,
+      sidebar.style.display, document.querySelector(".app-shell").style.gridTemplateColumns];
     try {
-      document.body.classList.remove("sidebar-hidden");
-      sidebar.classList.add("open");
+      document.body.classList.add("sidebar-hidden");
+      sidebar.classList.remove("open");
       document.documentElement.style.height = "auto"; document.documentElement.style.overflow = "visible";
       document.body.style.height = "auto"; document.body.style.overflow = "visible";
       document.querySelector(".app-shell").style.height = "auto";
       document.querySelector(".app-shell").style.overflow = "visible";
       main.style.height = "auto"; main.style.overflow = "visible";
       dashboard.style.height = "auto"; dashboard.style.maxHeight = "none"; dashboard.style.overflow = "visible";
-      sidebar.style.position = "absolute"; sidebar.style.transform = "none"; sidebar.style.height = "100%"; sidebar.style.overflow = "visible";
+      sidebar.style.display = "none";
+      document.querySelector(".app-shell").style.gridTemplateColumns = "minmax(0, 1fr)";
       btn.style.display = "none"; toggle.style.display = "none";
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const canvas = await html2canvas(document.body, {
@@ -301,6 +303,7 @@ function bindUI() {
       main.style.height=save[6]; main.style.overflow=save[7]; dashboard.style.height=save[8];
       dashboard.style.overflow=save[9]; dashboard.style.maxHeight=save[10];
       sidebar.style.position=save[11]; sidebar.style.transform=save[12]; sidebar.style.height=save[13]; sidebar.style.overflow=save[14];
+      sidebar.style.display=save[15]; document.querySelector(".app-shell").style.gridTemplateColumns=save[16];
       sidebar.classList.toggle("open",wasOpen); document.body.classList.toggle("sidebar-hidden",wasHidden);
       btn.style.display=""; toggle.style.display="";
       btn.disabled=false; btn.innerHTML=old;
