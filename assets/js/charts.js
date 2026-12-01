@@ -30,7 +30,7 @@ function baseOption() {
 }
 function shortLabel(value, max = 16) { return value && value.length > max ? value.slice(0, max - 1) + "…" : value; }
 function wrapAxisLabel(value, maxChars = 12) {
-  const words = String(value ?? "").trim().split(/\\s+/).filter(Boolean);
+  const words = String(value ?? "").trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let line = "";
   for (const word of words) {
@@ -44,7 +44,7 @@ function wrapAxisLabel(value, maxChars = 12) {
   }
   if (line) lines.push(line);
   if (lines.length > 2) lines[1] = shortLabel(lines.slice(1).join(" "), maxChars);
-  return lines.slice(0, 2).join("\\n");
+  return lines.slice(0, 2).join("\n");
 }
 
 
@@ -63,11 +63,11 @@ function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix 
   const option = baseOption();
   const labels = rows.map(x => x.name);
   if (horizontal) {
-    option.grid = { left: 112, right: 30, top: 20, bottom: 20, containLabel: true };
+    option.grid = { left: 112, right: 30, top: 34, bottom: 28, containLabel: true };
     option.xAxis = { type: "value", minInterval: 1, axisLabel: { color: "#c5d1da", fontSize: 9 }, splitLine: { lineStyle: { color: "rgba(174,194,209,.14)", type: "dashed" } } };
     option.yAxis = { type: "category", inverse: true, data: labels, axisLabel: { color: "#d9e2e9", fontSize: 9, width: 92, overflow: "break", lineHeight: 12, margin: 12, align: "center", formatter: value => wrapAxisLabel(value, 13) }, axisLine: { show: false }, axisTick: { show: false } };
   } else {
-    option.grid = { left: 30, right: 16, top: 28, bottom: 58, containLabel: true };
+    option.grid = { left: 30, right: 16, top: 42, bottom: 62, containLabel: true };
     option.xAxis = {
       type: "category", data: labels, axisTick: { show: false },
       axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: 0, hideOverlap: false, width: 78, overflow: "break", lineHeight: 12, margin: 9, align: "center", formatter: value => wrapAxisLabel(value, 12) },
@@ -93,7 +93,7 @@ function renderLateChart(items) {
     return;
   }
   const option = baseOption();
-  option.grid = { left: 42, right: 24, top: 30, bottom: sorted.length > 4 ? 72 : 52, containLabel: true };
+  option.grid = { left: 42, right: 24, top: 42, bottom: sorted.length > 4 ? 76 : 58, containLabel: true };
   option.xAxis = {
     type: "category", data: sorted.map(x => x.name), axisTick: { show: false },
     axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: 0, width: 78, overflow: "break", lineHeight: 12, margin: 9, align: "center", formatter: value => wrapAxisLabel(value, 12) },
@@ -118,7 +118,7 @@ function renderLateChart(items) {
 }
 function renderEcPc(id, rows) {
   const chart = getChart(id); if (!chart) return;
-  const validRows = rows.filter(row => row.pc != null && Number.isFinite(row.pc)).slice(0, 5);
+  const validRows = rows.filter(row => row.pc != null && Number.isFinite(row.pc));
   if (!validRows.length) {
     chart.clear();
     chart.setOption({ title: { text: "Tidak ada data persentase pada filter ini", left: "center", top: "middle", textStyle: { color: "#c5d1da", fontSize: 11, fontWeight: 500 } } }, true);
@@ -126,7 +126,7 @@ function renderEcPc(id, rows) {
   }
   const option = baseOption();
   const labels = validRows.map(x => x.name);
-  option.grid = { left: 24, right: 14, top: 28, bottom: 56, containLabel: true };
+  option.grid = { left: 24, right: 14, top: 42, bottom: 62, containLabel: true };
   option.legend = { show: false };
   option.xAxis = { type: "category", data: labels, axisTick: { show: false }, axisLabel: { color: "#d9e2e9", fontSize: 9, interval: 0, rotate: 0, width: 92, overflow: "break", lineHeight: 12, margin: 9, align: "center", formatter: value => wrapAxisLabel(value, 14) }, axisLine: { lineStyle: { color: "#536575" } } };
   option.yAxis = { type: "value", min: 0, max: 100, axisLabel: { color: "#91a3b1", fontSize: 8, formatter: "{value}%" }, splitLine: { lineStyle: { color: "rgba(174,194,209,.14)", type: "dashed" } } };
@@ -144,7 +144,7 @@ function renderDashboardCharts(data) {
   renderBar("underTwoChart", data.underTwo.slice(0, 5), "#7eafe0", false);
   renderReason("reasonChart", data.reasons.slice(0, 5));
   renderBar("effectiveChart", data.effective.slice(0, 5), "#60c69d", false);
-  renderEcPc("pcChart", (data.ecPc || []).slice(0, 5));
+  renderEcPc("pcChart", data.ecPc || []);
 }
 window.addEventListener("resize", () => Object.values(chartInstances).forEach(chart => chart.resize()));
 window.RouteCharts = { renderDashboardCharts, renderLateChart };
