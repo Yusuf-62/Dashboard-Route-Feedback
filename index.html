@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
@@ -71,6 +72,7 @@
       </section>
       <footer class="footer"><span>Route Feedback · Kalimantan</span><span>Data bersumber dari Excel → JSON → GitHub</span></footer>
     </main>
+  <button class="screenshot-button" id="screenshotButton" type="button" title="Ambil screenshot seluruh dashboard"><i data-lucide="camera"></i><span>Screenshot</span></button>
   <div class="loading-screen" id="loadingScreen"><div class="loader-mark"><i data-lucide="route"></i></div><div class="loader-line"></div><strong>Menyiapkan dashboard</strong><span>Mengambil data Route Feedback...</span></div>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/charts.js"></script>

@@ -58,3 +58,12 @@ Catatan: rumus Out of Route mengikuti interpretasi `Average EC - Count szCustId`
 - Status terlambat dihitung satu kali per Sales per hari walaupun nilainya berulang pada baris kunjungan.
 - Grafik satu hari memakai horizontal bar chart; mode multi-hari memakai daftar.
 - Grafik bawah diubah menjadi dua kolom agar label dan batang lebih mudah dibaca.
+
+
+## Revisi grafik dan screenshot
+- Grafik diperbesar agar area panel terpakai lebih optimal.
+- Label nama salesman dan alasan tidak dipotong; grafik memakai label penuh dan bar horizontal untuk alasan gagal order.
+- Grafik alasan gagal order diubah dari pie chart menjadi bar chart.
+- Daftar salesman terlambat pada mode multi-hari dibagi menjadi dua kolom.
+- Tombol Screenshot di kanan bawah menangkap seluruh halaman dashboard beserta sidebar/menu dan menyimpan PNG.
+- Tombol buka/tutup sidebar dipindahkan ke kanan bawah, tepat di atas tombol Screenshot.

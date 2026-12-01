@@ -184,8 +184,13 @@ function renderLateList(items) {
     host.innerHTML = `<div class="late-empty">Tidak ada salesman terlambat pada filter ini.</div>`;
     return;
   }
-  host.innerHTML = `<div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Terlambat</span></div>` +
-    items.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${item.name}">${item.name}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("");
+  const midpoint = Math.ceil(items.length / 2);
+  const columns = [items.slice(0, midpoint), items.slice(midpoint)];
+  host.innerHTML = columns.map((column, index) => `
+    <div class="late-list-column">
+      <div class="late-list-head"><span>Nama Salesman</span><span>Avg 1st Outlet</span><span>Terlambat</span></div>
+      ${column.map(item => `<div class="late-list-row"><span class="late-sales-name" title="${item.name}">${item.name}</span><strong>${secondsToTime(item.avgTime)}</strong><b>${item.lateCount}×</b></div>`).join("")}
+    </div>`).join("");
 }
 function renderTableRows() {
   const query = norm($("tableSearch").value);
@@ -236,6 +241,102 @@ function bindUI() {
   on("tableSearch", "input", renderTableRows);
   on("prevPage", "click", () => { state.page--; renderTableRows(); });
   on("nextPage", "click", () => { state.page++; renderTableRows(); });
+
+  on("screenshotButton", "click", async () => {
+    const button = $("screenshotButton");
+    if (!window.html2canvas) {
+      alert("Fitur screenshot belum termuat. Periksa koneksi internet lalu coba lagi.");
+      return;
+    }
+    const originalText = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i data-lucide="loader-circle"></i><span>Memproses...</span>';
+    if (window.lucide) lucide.createIcons();
+
+    const sidebar = $("sidebar");
+    const main = $("mainContent");
+    const dashboard = $("dashboardView");
+    const sidebarWasHidden = document.body.classList.contains("sidebar-hidden");
+    const sidebarWasOpen = sidebar.classList.contains("open");
+    const original = {
+      htmlHeight: document.documentElement.style.height, htmlOverflow: document.documentElement.style.overflow,
+      bodyHeight: document.body.style.height, bodyOverflow: document.body.style.overflow,
+      shellHeight: document.querySelector(".app-shell").style.height,
+      shellMinHeight: document.querySelector(".app-shell").style.minHeight,
+      shellOverflow: document.querySelector(".app-shell").style.overflow,
+      dashboardMaxHeight: dashboard.style.maxHeight,
+      sidebarPosition: sidebar.style.position, sidebarHeight: sidebar.style.height,
+      sidebarOverflow: sidebar.style.overflow, sidebarTransform: sidebar.style.transform,
+      sidebarScrollOverflow: sidebar.querySelector(".sidebar-scroll").style.overflow,
+      mainHeight: main.style.height, mainOverflow: main.style.overflow, mainMargin: main.style.marginLeft,
+      dashboardHeight: dashboard.style.height, dashboardOverflow: dashboard.style.overflow,
+      buttonDisplay: button.style.display
+    };
+    try {
+      document.body.classList.remove("sidebar-hidden");
+      document.documentElement.style.height = "auto";
+      document.documentElement.style.overflow = "visible";
+      document.body.style.height = "auto";
+      document.body.style.overflow = "visible";
+      document.querySelector(".app-shell").style.height = "auto";
+      document.querySelector(".app-shell").style.minHeight = "100vh";
+      document.querySelector(".app-shell").style.overflow = "visible";
+      sidebar.classList.add("open");
+      sidebar.style.position = "absolute";
+      sidebar.style.transform = "none";
+      sidebar.style.height = "auto";
+      sidebar.style.overflow = "visible";
+      sidebar.querySelector(".sidebar-scroll").style.overflow = "visible";
+      main.style.height = "auto";
+      main.style.minHeight = "100vh";
+      main.style.overflow = "visible";
+      main.style.marginLeft = "260px";
+      dashboard.style.height = "auto";
+      dashboard.style.maxHeight = "none";
+      dashboard.style.overflow = "visible";
+      button.style.display = "none";
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const canvas = await html2canvas(document.body, {
+        backgroundColor: "#0d151d", scale: Math.min(2, window.devicePixelRatio || 1),
+        useCORS: true, logging: false, width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight, windowWidth: document.documentElement.scrollWidth,
+        windowHeight: document.documentElement.scrollHeight, scrollX: 0, scrollY: 0
+      });
+      const link = document.createElement("a");
+      link.download = `route-feedback-dashboard-${new Date().toISOString().slice(0,10)}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch (error) {
+      console.error("Screenshot gagal:", error);
+      alert("Screenshot gagal dibuat. Silakan coba lagi.");
+    } finally {
+      document.documentElement.style.height = original.htmlHeight;
+      document.documentElement.style.overflow = original.htmlOverflow;
+      document.body.style.height = original.bodyHeight;
+      document.body.style.overflow = original.bodyOverflow;
+      document.querySelector(".app-shell").style.height = original.shellHeight;
+      document.querySelector(".app-shell").style.minHeight = original.shellMinHeight;
+      document.querySelector(".app-shell").style.overflow = original.shellOverflow;
+      dashboard.style.maxHeight = original.dashboardMaxHeight;
+      sidebar.style.position = original.sidebarPosition;
+      sidebar.style.height = original.sidebarHeight;
+      sidebar.style.overflow = original.sidebarOverflow;
+      sidebar.style.transform = original.sidebarTransform;
+      sidebar.querySelector(".sidebar-scroll").style.overflow = original.sidebarScrollOverflow;
+      main.style.height = original.mainHeight;
+      main.style.overflow = original.mainOverflow;
+      main.style.marginLeft = original.mainMargin;
+      dashboard.style.height = original.dashboardHeight;
+      dashboard.style.overflow = original.dashboardOverflow;
+      button.style.display = original.buttonDisplay;
+      sidebar.classList.toggle("open", sidebarWasOpen);
+      document.body.classList.toggle("sidebar-hidden", sidebarWasHidden);
+      button.disabled = false;
+      button.innerHTML = originalText;
+      if (window.lucide) lucide.createIcons();
+      window.dispatchEvent(new Event("resize"));
+    }
+  });
 
   on("sidebarToggle", "click", () => {
     if (window.matchMedia("(max-width: 850px)").matches) {

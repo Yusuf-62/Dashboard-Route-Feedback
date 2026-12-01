@@ -156,3 +156,48 @@ body.sidebar-hidden .main-content{margin-left:0}
 @media(max-width:850px){
   .floating-sidebar-toggle{top:12px;right:12px}
 }
+
+
+/* ===== Grafik lebih besar, label utuh, dan daftar terlambat dua kolom ===== */
+#dashboardView{gap:12px;padding-bottom:18px}
+.chart-grid-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:340px}
+.chart-grid-bottom{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(290px,auto)}
+.chart-grid-top .chart-panel,.chart-grid-bottom .chart-panel{min-height:290px}
+.chart-main{height:235px;min-height:235px}
+.chart-late{min-height:210px}
+.panel{padding:13px 15px}
+.panel-heading h3{font-size:12px}
+.late-panel{max-height:none;overflow:visible}
+.late-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible;max-height:none}
+.late-list-column{min-width:0}
+.late-list-head,.late-list-row{grid-template-columns:minmax(0,1fr) 82px 54px;gap:5px}
+.late-list-head{font-size:7px;padding:7px 5px}
+.late-list-row{font-size:8px;padding:7px 5px}
+.late-sales-name{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.late-list-row strong,.late-list-row b{font-size:8px}
+.screenshot-button{
+  position:fixed;right:18px;bottom:18px;z-index:35;
+  display:flex;align-items:center;gap:8px;padding:11px 15px;
+  border:1px solid rgba(212,154,103,.45);border-radius:999px;
+  background:#d49a67;color:#17232c;font-size:11px;font-weight:800;
+  box-shadow:0 8px 24px rgba(0,0,0,.3)
+}
+.screenshot-button svg{width:16px;height:16px}
+.screenshot-button:hover{background:#e6b17c}
+.screenshot-button:disabled{opacity:.7;cursor:wait}
+.floating-sidebar-toggle{top:auto;right:18px;bottom:78px}
+@media(min-width:851px){
+  #dashboardView{height:auto;max-height:calc(100vh - 22px);overflow-y:auto}
+  .chart-grid-top{min-height:330px}
+  .chart-grid-bottom{grid-auto-rows:minmax(280px,auto)}
+  .chart-grid-bottom .chart-panel{min-height:280px}
+  .chart-main{height:230px;min-height:230px}
+}
+@media(max-width:850px){
+  .chart-grid-top,.chart-grid-bottom{grid-template-columns:1fr}
+  .chart-grid-top .chart-panel,.chart-grid-bottom .chart-panel{min-height:300px}
+  .chart-main{height:235px;min-height:235px}
+  .late-list{grid-template-columns:1fr;gap:4px}
+  .floating-sidebar-toggle{bottom:78px;right:14px}
+  .screenshot-button{right:14px;bottom:14px}
+}
