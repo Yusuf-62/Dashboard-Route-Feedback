@@ -52,3 +52,20 @@ Audit basis: current `main` source inspected on 2026-12-01. This document record
 - Consolidate CSS without changing the existing data model.
 - Redesign the dashboard and visit detail view.
 - Validate ECharts resize behavior and KPI regression cases.
+
+
+## Implementation progress — 2026-12-01
+
+The current feature branch contains the first full visual implementation:
+- Replaced the accumulated CSS override layers with a consolidated Dark Enterprise / Balanced token and component system.
+- Updated the sidebar, navigation, KPI cards, chart panels, table, controls, and responsive breakpoints.
+- Added accessible skip navigation and live announcements.
+- Added empty chart states and resize observation for ECharts containers.
+- Synchronized the filter select-all checkbox with individual selections.
+- Added .github/workflows/validate.yml for JavaScript syntax checks and required entry-point checks.
+
+## Validation status
+
+The GitHub Actions workflow has been added but its execution result must be checked after GitHub schedules it. Browser rendering, keyboard interaction, mobile navigation, screenshot export, and KPI regression have not yet been executed in a real browser. Do not merge until those checks pass.
+
+The KPI formulas and source data-loading contract have intentionally not been changed. In particular, Out of Route, Kurang 2 Menit, and %PC remain as-is pending business-definition confirmation.
