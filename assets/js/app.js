@@ -179,6 +179,7 @@ function renderKPIs(rows) {
   $("kpiSku").textContent = fmtNumber(a.sku);
   const selectedDayCount = state.selected.day.size;
   const useList = selectedDayCount > 1 || selectedDayCount === 0;
+  $("lateChart").closest(".chart-grid-top")?.classList.toggle("has-late-list", useList);
   if (useList) {
     $("lateChart").hidden = true;
     $("lateList").hidden = false;
