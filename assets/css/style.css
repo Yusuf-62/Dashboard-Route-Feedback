@@ -106,8 +106,8 @@ a { color: inherit; }
 .kpi-meta strong { display: block; margin: 3px 0 2px; color: var(--text); font: 800 clamp(17px, 1.5vw, 22px)/1.15 Manrope, sans-serif; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi-meta small { display: block; overflow: hidden; color: var(--muted-dim); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; width: 100%; }
-.chart-grid-top { grid-auto-rows: minmax(300px, auto); }
-.chart-grid-bottom { grid-auto-rows: minmax(290px, auto); }
+.chart-grid-top { grid-auto-rows: minmax(360px, 360px); }
+.chart-grid-bottom { grid-auto-rows: minmax(320px, 320px); }
 .panel { min-width: 0; padding: 16px 17px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
 .chart-panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .panel-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
@@ -119,7 +119,7 @@ a { color: inherit; }
 .chart { width: 100%; min-width: 0; }
 .chart-main { flex: 1 1 auto; height: 255px; min-height: 235px; }
 .chart-late { flex: 1 1 auto; height: 255px; min-height: 220px; }
-.late-list { display: grid; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; min-width: 0; margin-top: 8px; }
+.late-list { display: grid; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; gap: 12px; min-width: 0; max-height: 292px; margin-top: 8px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--surface-hover) transparent; }
 .late-list[hidden] { display: none !important; }
 .late-list-column { min-width: 0; }
 .late-list-head, .late-list-row { display: grid; grid-template-columns: minmax(0,1fr) 78px 42px; align-items: center; gap: 6px; }
@@ -175,8 +175,8 @@ body.sidebar-hidden .main-content { margin-left: 0; }
   .main-content { padding-right: 34px; padding-left: 34px; }
   .kpi-grid { gap: 13px; }
   .kpi-card { min-height: 98px; }
-  .chart-grid-top { grid-auto-rows: minmax(330px, auto); }
-  .chart-grid-bottom { grid-auto-rows: minmax(315px, auto); }
+  .chart-grid-top { grid-auto-rows: minmax(380px, 380px); }
+  .chart-grid-bottom { grid-auto-rows: minmax(340px, 340px); }
   .chart-main, .chart-late { min-height: 265px; }
 }
 @media (max-width: 1120px) and (min-width: 851px) {
@@ -184,8 +184,8 @@ body.sidebar-hidden .main-content { margin-left: 0; }
   .main-content { padding: 22px 18px 14px; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .chart-grid-top, .chart-grid-bottom { gap: 11px; }
-  .chart-grid-top { grid-auto-rows: minmax(290px, auto); }
-  .chart-grid-bottom { grid-auto-rows: minmax(280px, auto); }
+  .chart-grid-top { grid-auto-rows: minmax(350px, 350px); }
+  .chart-grid-bottom { grid-auto-rows: minmax(310px, 310px); }
   .kpi-meta strong { font-size: 20px; }
 }
 @media (max-width: 850px) {
@@ -202,7 +202,8 @@ body.sidebar-hidden .main-content { margin-left: 0; }
   .kpi-icon { flex-basis: 34px; width: 34px; height: 34px; }
   .kpi-meta strong { font-size: 18px; }
   .chart-grid { grid-template-columns: minmax(0,1fr); }
-  .chart-grid-top, .chart-grid-bottom { grid-auto-rows: minmax(280px, auto); }
+  .chart-grid-top { grid-auto-rows: minmax(340px, 340px); }
+  .chart-grid-bottom { grid-auto-rows: minmax(300px, 300px); }
   .chart-main, .chart-late { height: 245px; min-height: 225px; }
   .details-view { min-height: auto; }
   .table-panel { min-height: 65vh; }
@@ -222,7 +223,7 @@ body.sidebar-hidden .main-content { margin-left: 0; }
   .panel { padding: 13px 12px; border-radius: 14px; }
   .panel-heading h3 { font-size: 11px; }
   .chart-main, .chart-late { height: 230px; min-height: 215px; }
-  .late-list { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .late-list { grid-template-columns: minmax(0,1fr); gap: 0; max-height: 250px; }
   .late-list-column + .late-list-column { margin-top: 8px; }
   .table-heading { align-items: flex-start; flex-direction: column; }
   .table-tools { width: 100%; }
