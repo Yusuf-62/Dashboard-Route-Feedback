@@ -38,6 +38,11 @@ function timeLabel(seconds) {
 }
 function renderBar(id, rows, color = chartColors[0], horizontal = false, suffix = "") {
   const chart = getChart(id); if (!chart) return;
+  if (!rows.length) {
+    chart.clear();
+    chart.setOption({ title: { text: "Tidak ada data pada filter ini", left: "center", top: "middle", textStyle: { color: "#91a3b1", fontSize: 11, fontWeight: 500 } } }, true);
+    return;
+  }
   const option = baseOption();
   const labels = rows.map(x => x.name);
   if (horizontal) {
@@ -96,6 +101,11 @@ function renderLateChart(items) {
 }
 function renderEcPc(id, rows) {
   const chart = getChart(id); if (!chart) return;
+  if (!rows.length) {
+    chart.clear();
+    chart.setOption({ title: { text: "Tidak ada data pada filter ini", left: "center", top: "middle", textStyle: { color: "#91a3b1", fontSize: 11, fontWeight: 500 } } }, true);
+    return;
+  }
   const option = baseOption();
   const labels = rows.map(x => x.name);
   option.grid = { left: 42, right: 42, top: 30, bottom: labels.length > 4 ? 96 : 70, containLabel: true };
