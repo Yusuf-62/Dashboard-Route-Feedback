@@ -459,3 +459,14 @@ body.sidebar-hidden .main-content { margin-left: 0; }
     max-height: 242px;
   }
 }
+
+/* Consistent chart breathing room below panel headings */
+.dashboard-top-layout .chart,
+.chart-grid-bottom .chart {
+  padding-top: 5px;
+  box-sizing: border-box;
+}
+.dashboard-top-layout .panel-heading,
+.chart-grid-bottom .panel-heading {
+  margin-bottom: 5px;
+}
